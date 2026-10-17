@@ -10,7 +10,6 @@ result*
 **/mkosi.cache/
 **/mkosi.pkgcache/
 **/mkosi.output/
-**/mkosi.sandbox/
 
 # Sensitive keys
 resources/keys/*.key
