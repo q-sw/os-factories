@@ -1,0 +1,6 @@
+# R39, R42, R43: Durcissement de la configuration sudo
+Defaults noexec,requiretty ,use_pty ,umask=0077
+
+Defaults ignore_dot ,env_reset
+# R40: Utilisateurs cibles non-privilégiés par défaut
+# (Politique à appliquer lors de la création de règles spécifiques)

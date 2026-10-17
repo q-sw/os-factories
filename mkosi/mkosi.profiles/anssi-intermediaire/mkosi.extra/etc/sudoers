@@ -1,0 +1,17 @@
+Defaults  env_reset
+Defaults  mail_badpass
+Defaults  secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Defaults  use_pty
+
+# Host alias specification
+
+# User alias specification
+
+# Cmd alias specification
+
+# User privilege specification
+root  ALL=(ALL:ALL) ALL
+%sudo  ALL=(ALL:ALL) ALL
+
+@includedir /etc/sudoers.d
+Defaults umask=0077

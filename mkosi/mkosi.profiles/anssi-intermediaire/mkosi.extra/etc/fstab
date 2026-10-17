@@ -1,0 +1,14 @@
+# /etc/fstab: static file system information.
+#
+# <file system>             <mount point>   <type>  <options>                               <dump>  <pass>
+PARTLABEL=root              /               ext4    defaults,noatime                        1       1
+PARTLABEL=esp               /boot/efi       vfat    defaults,noatime,nosuid,nodev,noexec    0       2
+PARTLABEL=boot              /boot           ext4    defaults,noatime,nosuid,nodev,noexec    0       2
+PARTLABEL=home              /home           ext4    defaults,noatime,nosuid,nodev,noexec    0       2
+PARTLABEL=usr               /usr            ext4    defaults,noatime,nodev                  0       2
+PARTLABEL=opt               /opt            ext4    defaults,noatime,nosuid,nodev           0       2
+PARTLABEL=srv               /srv            ext4    defaults,noatime,nosuid,nodev           0       2
+PARTLABEL=var               /var            ext4    defaults,noatime,nosuid,nodev,noexec    0       2
+PARTLABEL=var-log           /var/log        ext4    defaults,noatime,nosuid,nodev,noexec    0       2
+PARTLABEL=var-tmp           /var/tmp        ext4    defaults,noatime,nosuid,nodev,noexec    0       2
+tmpfs                       /tmp            tmpfs   defaults,noatime,nosuid,nodev,noexec    0       0

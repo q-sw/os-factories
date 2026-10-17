@@ -1,0 +1,39 @@
+#!/bin/bash
+set -xe
+
+echo "=== ANSSI Hardening Renforce Post-Install Start ==="
+
+# R38 - Create sudogrp group and restrict sudo binary access
+if ! getent group "sudogrp" >/dev/null; then
+    echo "Creating group 'sudogrp'..."
+    groupadd -r sudogrp
+fi
+
+# Ensure user localadm is transferred to sudogrp and removed from standard sudo group
+if id "localadm" >/dev/null 2>&1; then
+    echo "Adding localadm to sudogrp..."
+    usermod -aG sudogrp localadm
+    echo "Removing localadm from default sudo group..."
+    gpasswd -d localadm sudo || true
+fi
+
+# Restrict the execution of the sudo command only to members of sudogrp
+if [ -f /usr/bin/sudo ]; then
+    echo "Hardening /usr/bin/sudo permissions..."
+    chown root:sudogrp /usr/bin/sudo
+    chmod 4750 /usr/bin/sudo
+fi
+
+# R29 - Restrict access to /boot (the noauto setting is now in mkosi.extra/etc/fstab)
+echo "Restricting /boot permissions..."
+chmod 0700 /boot
+
+# R45 - Enable AppArmor security profiles in enforce mode
+if command -v aa-enforce >/dev/null 2>&1; then
+    echo "Enforcing AppArmor profiles..."
+    aa-enforce /etc/apparmor.d/* || true
+else
+    echo "AppArmor utilities not found, skipping enforcement."
+fi
+
+echo "=== ANSSI Hardening Renforce Post-Install Complete ==="

@@ -1,0 +1,121 @@
+#!/bin/bash
+set -xe
+
+echo "=== ANSSI Hardening Post-Install Start ==="
+
+# ----------------------------------------------------
+# 1. Cleanup and Services (from 00_cleanup.sh)
+# ----------------------------------------------------
+# R30: Désactiver les comptes utilisateur inutilisés
+SYSTEM_USERS="daemon bin sys sync games man lp mail news uucp proxy www-data backup list irc gnats nobody"
+for user in $SYSTEM_USERS; do
+    if id "$user" &>/dev/null; then
+        usermod -L -e 1 -s /usr/sbin/nologin "$user"
+    fi
+done
+
+# R51: Changer les secrets dès l'installation (User localadm)
+if ! id "localadm" &>/dev/null; then
+    PASSWD=$(openssl passwd -6 "AnssiIntermediaire2026!")
+    useradd --create-home --user-group --groups sudo --shell /bin/bash --password "$PASSWD" localadm
+fi
+
+# Nettoyer les fichiers sysctl par défaut pour s'assurer que seuls nos sysctl durcis s'appliquent
+rm -f /usr/lib/sysctl.d/*
+rm -f /lib/sysctl.d/*
+
+# Configuration de la locale pour pam_env
+if command -v update-locale &>/dev/null; then
+    update-locale LANG=C.UTF-8
+else
+    echo "LANG=C.UTF-8" > /etc/default/locale
+fi
+
+# Activation des services indispensables
+systemctl enable systemd-networkd.service systemd-resolved.service
+
+# Configuration et activation de GDM s'il est présent
+if systemctl list-unit-files | grep -qE "gdm(3)?.service"; then
+    GDM_SERVICE=$(systemctl list-unit-files | grep -oE "gdm(3)?.service" | head -n1)
+    systemctl enable "$GDM_SERVICE"
+    systemctl set-default graphical.target
+fi
+
+# ----------------------------------------------------
+# 2. Home Files Permissions (from 01_home_files_perm.sh)
+# ----------------------------------------------------
+for home_dir in $(awk -F':' '{ if ($3 >= 1000 && $3 != 65534 && $6 != "/") print $6 }' /etc/passwd); do
+    if [ -d "$home_dir" ]; then
+        chmod 0750 "$home_dir"
+        find "$home_dir" -mindepth 1 \! -type l -exec chmod g-w,o=- {} +
+        find "$home_dir" -perm /7027 \! -type l -exec chmod u-s,g-w-s,o=- {} \;
+    fi
+done
+
+var_user_initialization_files_regex='^(\.bashrc|\.zshrc|\.cshrc|\.profile|\.bash_login|\.bash_profile)$'
+readarray -t interactive_users < <(awk -F: '$3>=1000   {print $1}' /etc/passwd)
+readarray -t interactive_users_home < <(awk -F: '$3>=1000   {print $6}' /etc/passwd)
+readarray -t interactive_users_shell < <(awk -F: '$3>=1000   {print $7}' /etc/passwd)
+USERS_IGNORED_REGEX='nobody|nfsnobody'
+
+for (( i=0; i<"${#interactive_users[@]}"; i++ )); do
+    if ! grep -qP "$USERS_IGNORED_REGEX" <<< "${interactive_users[$i]}" && \
+        [ "${interactive_users_shell[$i]}" != "/sbin/nologin" ]; then
+
+        readarray -t init_files < <(find "${interactive_users_home[$i]}" -maxdepth 1 \
+            -exec basename {} \; | grep -P "$var_user_initialization_files_regex")
+        for file in "${init_files[@]}"; do
+            chmod u-s,g-wxs,o= "${interactive_users_home[$i]}/$file"
+        done
+    fi
+done
+
+chmod 0750 /etc/sudoers.d
+
+var_sudo_umask='0077'
+if /usr/sbin/visudo -qcf /etc/sudoers; then
+    cp /etc/sudoers /etc/sudoers.bak
+    if ! grep -P '^[\s]*Defaults\b[^!\n]*\bumask=\w+\b.*$' /etc/sudoers; then
+        echo "Defaults umask=${var_sudo_umask}" >> /etc/sudoers
+    else
+        if ! grep -P "^[\s]*Defaults.*\bumask=${var_sudo_umask}\b.*$" /etc/sudoers; then
+            escaped_variable=${var_sudo_umask//$'/'/$'\/'}
+            sed -Ei "s/(^[\s]*Defaults.*\bumask=)[-]?.+(\b.*$)/\1$escaped_variable\2/" /etc/sudoers
+        fi
+    fi
+
+    if /usr/sbin/visudo -qcf /etc/sudoers; then
+        rm -f /etc/sudoers.bak
+    else
+        echo "Fail to validate /etc/sudoers, reverting."
+        mv /etc/sudoers.bak /etc/sudoers
+        false
+    fi
+fi
+
+# ----------------------------------------------------
+# 3. Password Aging (from 02_root_password_age.sh)
+# ----------------------------------------------------
+chage -M 365 root
+
+# ----------------------------------------------------
+# 4. AIDE Init (from 03_aide_init.sh)
+# ----------------------------------------------------
+AIDE_CONFIG=/etc/aide/aide.conf
+DEFAULT_DB_PATH=/var/lib/aide/aide.db
+
+if [ -f "${AIDE_CONFIG}" ]; then
+    if ! grep -q '^database=file:' ${AIDE_CONFIG}; then
+        echo "database=file:${DEFAULT_DB_PATH}" >> ${AIDE_CONFIG}
+    fi
+    if ! grep -q '^database_out=file:' ${AIDE_CONFIG}; then
+        echo "database_out=file:${DEFAULT_DB_PATH}.new" >> ${AIDE_CONFIG}
+    fi
+    echo "Initialisation de la base de données AIDE..."
+    /usr/sbin/aideinit -y -f || echo "Avertissement: aideinit a retourné un code d'erreur mais on continue"
+    echo "Base de données AIDE initialisée."
+else
+    echo "AIDE non configuré, passage."
+fi
+
+echo "=== ANSSI Hardening Post-Install Complete ==="
