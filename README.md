@@ -51,6 +51,7 @@ make audit-workload-r
   - [Guide de fonctionnement de mkosi](docs/mkosi/fonctionnement_mkosi.md)
   - [Matrice des builds et profils cumulatifs](docs/mkosi/matrice_builds.md)
   - [Spécifications techniques](docs/mkosi/spec.md)
+  - [Plan d'implémentation](docs/mkosi/plan_implementation.md)
   - [Recommandations de durcissement (ANSSI BP-028 v2.0)](docs/mkosi/recommandations_securisation.md)
   - [Rapport de recette et conformité](docs/mkosi/recette_conformite.md)
   - [Guide ANSSI officiel v2.0](docs/mkosi/ref/fr_np_linux_configuration-v2.0.pdf)
