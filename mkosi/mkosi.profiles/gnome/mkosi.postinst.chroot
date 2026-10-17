@@ -1,0 +1,15 @@
+#!/bin/bash
+set -e
+
+echo "=== GNOME Profile Post-Install Configuration ==="
+
+# Create standard user 'ubuntu' if it doesn't exist
+if ! id "ubuntu" >/dev/null 2>&1; then
+    echo "Creating user 'ubuntu'..."
+    useradd -m -s /bin/bash -g users -G sudo,adm ubuntu
+    echo "ubuntu:ubuntu" | chpasswd
+else
+    echo "User 'ubuntu' already exists."
+fi
+
+echo "=== GNOME Profile Post-Install Complete ==="
