@@ -5,3 +5,17 @@
 result*
 .direnv
 .envrc
+
+# mkosi caches and build directories
+**/mkosi.cache/
+**/mkosi.pkgcache/
+**/mkosi.output/
+**/mkosi.sandbox/
+
+# Sensitive keys
+resources/keys/*.key
+mkosi/resources/keys/*.key
+
+# Temporary experimentation directory
+tmp/
+
