@@ -1,0 +1,7 @@
+*.raw
+*.img
+*.qcow2
+*.efi
+result*
+.direnv
+.envrc
