@@ -20,6 +20,28 @@ ou simplement
 nix develop
 ```
 
+## Commandes Principales (`make`)
+
+Le `Makefile` pilote l'ensemble des tâches de build, de test QEMU et d'audit :
+
+```bash
+# Afficher l'aide de toutes les commandes disponibles
+make help
+
+# Générer les clés de test Secure Boot
+make generate-keys
+
+# Compiler une image Workload durcie (ex: niveau Renforcé)
+make build-workload-r
+
+# Démarrer l'image sous QEMU avec KVM
+make run-workload-r
+
+# Lancer l'audit de conformité OpenSCAP (génère un rapport HTML)
+make audit-workload-r
+```
+
+
 ## Documentation
 
 - **Architecture globale & Principes :**
