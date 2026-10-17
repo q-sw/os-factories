@@ -48,6 +48,7 @@ make audit-workload-r
   - [Guide Pratique Nix](docs/architecture/guide.md)
   - [Le Zen de Nix](docs/architecture/zen.md)
 - **OS Factory & mkosi :**
+  - [Guide de fonctionnement de mkosi](docs/mkosi/fonctionnement_mkosi.md)
   - [Matrice des builds et profils cumulatifs](docs/mkosi/matrice_builds.md)
   - [Spécifications techniques](docs/mkosi/spec.md)
   - [Recommandations de durcissement (ANSSI BP-028 v2.0)](docs/mkosi/recommandations_securisation.md)
