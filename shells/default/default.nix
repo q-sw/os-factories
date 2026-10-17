@@ -9,5 +9,6 @@ pkgs.mkShell {
     pre-commit
     statix
     openssl
+    openscap
   ];
 }

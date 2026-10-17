@@ -15,6 +15,8 @@ pkgs.dockerTools.buildLayeredImage {
     kmod
     cpio
     OVMF.fd
+    openssl
+    openscap
   ];
   extraCommands = ''
     mkdir -p opt
