@@ -29,6 +29,12 @@ Contrairement aux outils de conteneurisation traditionnels (Docker) ou aux const
 * **`RemovePackages=systemd-repart` :** Permet de désinstaller `systemd-repart` de l'image finale après l'étape de partitionnement initial à froid, évitant toute reconfiguration inattendue au boot.
 * **`WithDocs=no` / `WithTests=no` :** Exclut les paquets de documentation et les tests pour alléger le système.
 
+### Arborescences Spécifiques (`mkosi.extra/`, `mkosi.sandbox/`, `mkosi.skeleton/`)
+* **`mkosi.sandbox/` :** Répertoire de configuration injecté dans l'environnement de construction (la *sandbox*) **avant** l'exécution des outils et du gestionnaire de paquets (ex: configuration de dépôts APT tiers dans `/etc/apt/sources.list.d/`, trousseaux de clés GPG `/etc/apt/keyrings/`, préférences APT). Ces fichiers sont indispensables pour le build mais **ne polluent pas l'image finale**.
+* **`mkosi.extra/` :** Fichiers injectés dans l'image finale **après** l'installation des paquets du système d'exploitation (pour surcharger des configurations système telles que PAM, sysctl, auditd, etc.).
+* **`mkosi.skeleton/` :** Fichiers injectés dans l'image **avant** le déploiement des paquets de base.
+
+
 ---
 
 ## 3. Comptes Utilisateurs et Accès par Variante
