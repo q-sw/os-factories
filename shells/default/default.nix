@@ -8,5 +8,6 @@ pkgs.mkShell {
     nix-tree
     pre-commit
     statix
+    openssl
   ];
 }
