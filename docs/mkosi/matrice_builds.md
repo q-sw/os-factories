@@ -18,16 +18,17 @@ Le système repose sur deux axes orthogonaux combinables à la demande :
 
 ### Tableau Matriciel
 
-| Profils d'Usage | Niveau ANSSI | Profils `--profile` à combiner | Sortie par défaut | Cas d'usage type |
-| :--- | :--- | :--- | :--- | :--- |
-| **Workload** (Serveur) | Standard | `workload` | `Ubuntu-workload_1.0.0_x86-64.raw` | VM de test / dev rapide |
-| **Workload** (Serveur) | Intermédiaire | `workload,anssi-intermediaire` | `Ubuntu-anssi-i_1.0.0_x86-64.raw` | Nœud Kubernetes / VM de calcul prod |
-| **Workload** (Serveur) | Renforcé | `workload,anssi-intermediaire,anssi-renforce` | `Ubuntu-anssi-r_1.0.0_x86-64.raw` | Serveur sensible / DMZ |
-| **Workload** (Serveur) | Élevé | `workload,anssi-intermediaire,anssi-renforce,anssi-eleve` | `Ubuntu-anssi-e_1.0.0_x86-64.raw` | Bastion / Infrastructure critique |
-| **GNOME** (Poste) | Standard | `gnome` | `Ubuntu-gnome_1.0.0_x86-64.raw` | Poste bureautique standard |
-| **GNOME** (Poste) | Intermédiaire | `gnome,anssi-intermediaire` | `Ubuntu-anssi-i_1.0.0_x86-64.raw` | Poste développeur / SRE standard |
-| **GNOME** (Poste) | Renforcé | `gnome,anssi-intermediaire,anssi-renforce` | `Ubuntu-anssi-r_1.0.0_x86-64.raw` | Poste d'administration sécurisé |
-| **GNOME** (Poste) | Élevé | `gnome,anssi-intermediaire,anssi-renforce,anssi-eleve` | `Ubuntu-anssi-e_1.0.0_x86-64.raw` | Poste opérateur PAO / Accès sensibles |
+| Profils d'Usage | Niveau ANSSI | Profils `--profile` | Cible Makefile (`make`) | Artefact de sortie (`mkosi.output/`) | Cas d'usage type |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Workload** (Serveur) | Standard | `workload` | `build-workload-std` | `Ubuntu-workload_1.0.0_x86-64.raw` | VM de test / dev rapide |
+| **Workload** (Serveur) | Intermédiaire | `workload,anssi-intermediaire` | `build-workload-i` | `Ubuntu-workload-anssi-i_1.0.0_x86-64.raw` | Nœud Kubernetes / VM calcul prod |
+| **Workload** (Serveur) | Renforcé | `workload,anssi-intermediaire,anssi-renforce` | `build-workload-r` | `Ubuntu-workload-anssi-r_1.0.0_x86-64.raw` | Serveur sensible / DMZ |
+| **Workload** (Serveur) | Élevé | `workload,anssi-intermediaire,anssi-renforce,anssi-eleve` | `build-workload-e` | `Ubuntu-workload-anssi-e_1.0.0_x86-64.raw` | Bastion / Infrastructure critique |
+| **GNOME** (Poste) | Standard | `gnome` | `build-gnome-std` | `Ubuntu-gnome_1.0.0_x86-64.raw` | Poste bureautique standard |
+| **GNOME** (Poste) | Intermédiaire | `gnome,anssi-intermediaire` | `build-gnome-i` | `Ubuntu-gnome-anssi-i_1.0.0_x86-64.raw` | Poste dev / SRE standard |
+| **GNOME** (Poste) | Renforcé | `gnome,anssi-intermediaire,anssi-renforce` | `build-gnome-r` | `Ubuntu-gnome-anssi-r_1.0.0_x86-64.raw` | Poste d'administration sécurisé |
+| **GNOME** (Poste) | Élevé | `gnome,anssi-intermediaire,anssi-renforce,anssi-eleve` | `build-gnome-e` | `Ubuntu-gnome-anssi-e_1.0.0_x86-64.raw` | Poste PAO / Accès sensibles |
+
 
 ---
 
