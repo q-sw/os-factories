@@ -36,10 +36,20 @@ if [ "$DISTRO" = "ubuntu" ]; then
         SCAP_FILE="${CONTENT_DIR}/ssg-ubuntu2204-ds.xml"
     fi
 
+    # Détection automatique du profil Workstation (GNOME) ou Server
+    TARGET_TYPE="${4:-}"
+    if [ -z "$TARGET_TYPE" ]; then
+        if [[ "$IMAGE_PATH" =~ gnome ]]; then
+            TARGET_TYPE="workstation"
+        else
+            TARGET_TYPE="server"
+        fi
+    fi
+
     if [ "$LEVEL" = "minimal" ] || [ "$LEVEL" = "intermediary" ]; then
-        SCAP_PROFILE="xccdf_org.ssgproject.content_profile_cis_level1_server"
+        SCAP_PROFILE="xccdf_org.ssgproject.content_profile_cis_level1_${TARGET_TYPE}"
     else
-        SCAP_PROFILE="xccdf_org.ssgproject.content_profile_cis_level2_server"
+        SCAP_PROFILE="xccdf_org.ssgproject.content_profile_cis_level2_${TARGET_TYPE}"
     fi
 elif [ "$DISTRO" = "debian" ]; then
     SCAP_FILE="${CONTENT_DIR}/ssg-debian12-ds.xml"
