@@ -10,5 +10,16 @@ pkgs.mkShell {
     statix
     openssl
     openscap
+    mkosi
+    qemu
+    OVMF.fd
+    mtools
+    kmod
+    cpio
+    python3
   ];
+
+  shellHook = ''
+    export OVMF_PATH="${pkgs.OVMF.fd}/FV/OVMF.fd"
+  '';
 }
