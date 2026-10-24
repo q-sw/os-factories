@@ -79,6 +79,11 @@ L'ensemble de la documentation technique est centralisé sous [`docs/`](file:///
   * [Guide Pratique d'Architecture](file:///home/qsw/dev/os-factories/docs/architecture/guide.md)
   * [Le Zen de Nix](file:///home/qsw/dev/os-factories/docs/architecture/zen.md)
 * **Moteur NixOS :**
+  * [Vue d'ensemble & Index NixOS](file:///home/qsw/dev/os-factories/docs/nixos/README.md)
+  * [Architecture & Modèle d'Isolation](file:///home/qsw/dev/os-factories/docs/nixos/architecture.md)
+  * [Guide d'Installation Physique Bare-Metal](file:///home/qsw/dev/os-factories/docs/nixos/installation_physique.md)
+  * [Guide d'Exploitation des MicroVMs](file:///home/qsw/dev/os-factories/docs/nixos/guide_microvms.md)
+  * [Validation & Émulation Locale QEMU](file:///home/qsw/dev/os-factories/docs/nixos/emulation_qemu.md)
   * [Répertoire des Modules NixOS & Home Manager](file:///home/qsw/dev/os-factories/docs/nixos/modules.md)
 * **Moteur mkosi (Ubuntu / Debian) :**
   * [Guide de fonctionnement de mkosi](file:///home/qsw/dev/os-factories/docs/mkosi/fonctionnement_mkosi.md)
