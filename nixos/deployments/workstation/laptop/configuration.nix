@@ -57,11 +57,9 @@
   };
 
   # 5. Environnement graphique (GNOME Wayland)
-  services.xserver = {
-    enable = true;
-    displayManager.gdm.enable = true;
-    desktopManager.gnome.enable = true;
-  };
+  services.xserver.enable = true;
+  services.displayManager.gdm.enable = true;
+  services.desktopManager.gnome.enable = true;
 
   # 6. Virtualisation locale KVM / Libvirt pour MicroVMs
   virtualisation = {

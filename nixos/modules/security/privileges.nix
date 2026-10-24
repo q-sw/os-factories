@@ -39,6 +39,8 @@ in
     boot.tmp.cleanOnBoot = true;
     boot.tmp.useTmpfs = true;
     fileSystems."/dev/shm" = {
+      device = "tmpfs";
+      fsType = "tmpfs";
       options = [ "nosuid" "nodev" "noexec" ];
     };
 

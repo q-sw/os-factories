@@ -18,3 +18,5 @@ mkosi/resources/keys/*.key
 # Temporary experimentation directory
 tmp/
 
+# Agent skills
+skills/

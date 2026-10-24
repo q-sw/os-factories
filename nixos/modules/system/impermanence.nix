@@ -1,7 +1,8 @@
-{ config, lib, ... }:
+{ config, lib, options, ... }:
 
 let
   cfg = config.platform.system.impermanence;
+  hasPersistence = options ? environment && options.environment ? persistence;
 in
 {
   options.platform.system.impermanence = {
@@ -11,6 +12,18 @@ in
       type = lib.types.str;
       default = "/persistent";
       description = "Point de montage où résident les données persistantes.";
+    };
+
+    volumeSize = lib.mkOption {
+      type = lib.types.int;
+      default = 10240; # 10 Go
+      description = "Taille en Mo du volume persistant (utilisé pour les MicroVMs).";
+    };
+
+    volumeImageName = lib.mkOption {
+      type = lib.types.str;
+      default = "persistent.img";
+      description = "Nom de l'image disque stockant les données sur l'hôte (MicroVM).";
     };
 
     directories = lib.mkOption {
@@ -37,20 +50,32 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    # Racine éphémère en RAM
-    fileSystems."/" = {
-      device = "tmpfs";
-      fsType = "tmpfs";
-      options = [ "relatime" "mode=755" ];
-    };
+  config = lib.mkIf cfg.enable (lib.mkMerge [
+    {
+      # Racine éphémère en RAM
+      fileSystems."/" = {
+        device = "tmpfs";
+        fsType = "tmpfs";
+        options = [ "relatime" "mode=755" ];
+      };
 
-    fileSystems."${cfg.persistentPath}".neededForBoot = true;
-
-    environment.persistence."${cfg.persistentPath}" = {
-      hideMounts = true;
-      directories = cfg.directories;
-      files = cfg.files;
-    };
-  };
+      fileSystems."${cfg.persistentPath}".neededForBoot = true;
+    }
+    (lib.optionalAttrs (options ? microvm) {
+      microvm.volumes = [
+        {
+          image = cfg.volumeImageName;
+          mountPoint = cfg.persistentPath;
+          size = cfg.volumeSize;
+        }
+      ];
+    })
+    (lib.optionalAttrs hasPersistence {
+      environment.persistence."${cfg.persistentPath}" = {
+        hideMounts = true;
+        directories = cfg.directories;
+        files = cfg.files;
+      };
+    })
+  ]);
 }

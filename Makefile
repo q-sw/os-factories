@@ -1,5 +1,5 @@
 # ==============================================================================
-# Makefile de l'OS Factory (Ubuntu & Debian Hardened & Immuable)
+# Makefile de l'OS Factory (Ubuntu, Debian & NixOS Hardened)
 # ==============================================================================
 # Point d'entrée principal orchestrant la génération, la validation,
 # l'émulation et l'audit de conformité OpenSCAP via Nix et mkosi.
@@ -93,8 +93,9 @@ clean: ## Nettoie le cache mkosi et supprime les artefacts générés
 	rm -rf $(OUTPUT_DIR)
 
 # ------------------------------------------------------------------------------
-# 7. Inclusion des Modules par Distribution
+# 7. Inclusion des Modules par Distribution & Moteur d'OS
 # ------------------------------------------------------------------------------
 
 include mk/ubuntu.mk
 include mk/debian.mk
+include mk/nixos.mk

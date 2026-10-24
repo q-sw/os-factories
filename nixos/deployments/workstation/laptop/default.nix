@@ -6,6 +6,7 @@ inputs.nixpkgs.lib.nixosSystem {
     # Modules tiers
     inputs.disko.nixosModules.disko
     inputs.home-manager.nixosModules.home-manager
+    inputs.impermanence.nixosModules.impermanence
 
     # Modules de la plateforme OS Factory
     ../../../modules
