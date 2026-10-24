@@ -21,11 +21,11 @@ Pour concilier deux distributions (Ubuntu, Debian), quatre niveaux de durcisseme
 
 ### 2.1 Structure du Répertoire
 ```text
-os-factory/
+os-factories/
 ├── .woodpecker.yml            # Pipeline CI/CD Woodpecker
 ├── bootstrap.sh               # Script d'amorçage pour le dev local (Docker/Apt)
 ├── docs/                      # Documentation et spécifications
-│   ├── recommandations_securisation.md
+│   ├── compliance_matrix.md   # Matrice de conformité ANSSI unique (mkosi + nixos)
 │   └── spec.md
 ├── resources/                 # Clés de signature, certificats (Secure Boot)
 └── mkosi.images/              # Définitions des images cibles
@@ -168,4 +168,4 @@ Toute violation d'une règle définie comme bloquante par la politique de sécur
 ---
 
 > [!NOTE]
-> *La matrice exhaustive des 80 recommandations ANSSI et de leur implémentation technique est consultable dans [recommandations_securisation.md](file:///home/qsw/dev/os-factory/docs/recommandations_securisation.md).*
+> *La matrice exhaustive des 80 recommandations ANSSI et de leur implémentation technique est consultable dans [compliance_matrix.md](file:///home/qsw/dev/os-factories/docs/compliance_matrix.md).*
