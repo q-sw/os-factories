@@ -34,6 +34,24 @@
       description = "Configurer Neovim avec LSP et complétion Lua.";
     };
 
+    vscode = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Installer et configurer VSCode avec extensions SRE.";
+    };
+
+    direnv = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Activer direnv et nix-direnv.";
+    };
+
+    gemini = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Déployer la configuration de contexte SRE Gemini (GEMINI.md).";
+    };
+
     antigravity = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -53,6 +71,9 @@
     ./tmux.nix
     ./ghostty.nix
     ./neovim.nix
+    ./vscode.nix
+    ./direnv.nix
+    ./gemini.nix
     ./antigravity.nix
     ./packages.nix
   ];

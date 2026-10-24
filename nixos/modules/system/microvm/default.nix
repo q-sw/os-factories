@@ -1,4 +1,4 @@
-{ config, lib, options, ... }:
+{ config, lib, ... }:
 
 let
   cfg = config.platform.system.microvm;
@@ -6,6 +6,12 @@ in
 {
   options.platform.system.microvm = {
     enable = lib.mkEnableOption "Activation de l'exécution en MicroVM (microvm.nix)";
+
+    enabled = lib.mkOption {
+      type = lib.types.bool;
+      default = cfg.enable;
+      description = "Alias de compatibilité pour enable.";
+    };
 
     vcpu = lib.mkOption {
       type = lib.types.int;
@@ -38,22 +44,7 @@ in
     };
   };
 
-  config = lib.mkMerge [
-    (lib.optionalAttrs (options ? microvm) (lib.mkIf cfg.enable {
-      microvm = {
-        vcpu = cfg.vcpu;
-        mem = cfg.ram;
-        hypervisor = cfg.hypervisor;
-
-        shares = lib.optionals cfg.shareWorkspace [
-          {
-            tag = "workspace";
-            proto = "9p";
-            source = cfg.hostWorkspacePath;
-            mountPoint = "/workspace";
-          }
-        ];
-      };
-    }))
+  imports = [
+    ./config.nix
   ];
 }

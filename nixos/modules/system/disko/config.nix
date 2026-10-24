@@ -3,8 +3,8 @@
 let
   cfg = config.platform.system.disko;
 
-  sre-personalize-luks = pkgs.callPackage ../../pkgs/sre-personalize-luks { };
-  sre-init-workstation = pkgs.callPackage ../../pkgs/sre-init-workstation { };
+  sre-personalize-luks = pkgs.callPackage ../../../pkgs/sre-personalize-luks { };
+  sre-init-workstation = pkgs.callPackage ../../../pkgs/sre-init-workstation { };
 
   # Tailles des volumes logiques conformes aux recommandations CIS / ANSSI
   lvmSizes = {
@@ -18,22 +18,6 @@ let
   };
 in
 {
-  options.platform.system.disko = {
-    enable = lib.mkEnableOption "Activation du partitionnement déclaratif LVM sur LUKS via Disko";
-
-    device = lib.mkOption {
-      type = lib.types.str;
-      default = "/dev/sda";
-      description = "Périphérique disque cible pour le partitionnement.";
-    };
-
-    imageSize = lib.mkOption {
-      type = lib.types.str;
-      default = "100G";
-      description = "Taille de l'image de disque virtuel pour les tests sous QEMU.";
-    };
-  };
-
   config = lib.mkMerge [
     (lib.optionalAttrs (options ? disko) (lib.mkIf cfg.enable {
       disko.devices = {
@@ -177,7 +161,6 @@ in
         '';
       };
 
-      # Demander le mot de passe LUKS interactivement à l'initrd sur machine physique
       boot.initrd.luks.devices."crypted".keyFile = lib.mkForce null;
     })
   ];
