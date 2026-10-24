@@ -1,1 +1,8 @@
+# ==============================================================================
+# Configuration login.defs (ANSSI Hardening R31, R68)
+# ==============================================================================
 ENCRYPT_METHOD YESCRYPT
+SHA_CRYPT_MIN_ROUNDS 5000
+PASS_MAX_DAYS   365
+PASS_MIN_DAYS   1
+PASS_WARN_AGE   7
