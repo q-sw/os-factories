@@ -3,56 +3,87 @@
 > Ce projet regroupe mes recherches, travaux sur la construction OS hardene, immuable.
 > Ces recherches sont conduites a experimenter different ouitls (mkosi, nix, packer).
 
-## Mise en place de l'environnement de travail
+Le projet implémente une **architecture à double moteur** :
+1. **Moteur `mkosi`** : Production d'images disques GPT immuables pour **Ubuntu 24.04** et **Debian 12** (profils Serveur *Workload* et Poste graphique *GNOME*).
+2. **Moteur `nixos`** : Postes de travail SRE physiques déclaratifs (LVM sur LUKS2 chiffré via Disko, racine éphémère en RAM avec Impermanence) et MicroVMs isolées légères pour le développement multi-environnements.
 
-Pour travailler sur ce projet il est necessaire d'installer Nix au prealable.
-Le projet utilise les Flakes pour construire l'environnement de Dev et realiser l'ensemble des builds.
+---
 
-### Creation de l'environnement de travail 
+## 🚀 Prise en main et Environnements de Travail (devShells)
 
-```shell
-echo "use flake" >> .envrc && direnv allow
-```
+Le projet s'appuie sur **Nix Flakes** pour fournir des environnements de développement isolés et reproductibles.
 
-ou simplement
+### Choix de l'environnement de développement
 
-```shell
+Pour éviter de charger l'intégralité des outils lourds lors d'un travail ciblé, trois profils modulaires sont disponibles :
+
+```bash
+# 1. Travailler sur NixOS (Ultra-rapide : linters, nixfmt, nix-tree, nom, cryptsetup)
+nix develop .#nixos
+# ou
+make dev-nixos
+
+# 2. Travailler sur les images mkosi Debian/Ubuntu (mkosi, openscap, QEMU, OVMF UEFI)
+nix develop .#mkosi
+# ou
+make dev-mkosi
+
+# 3. Environnement complet (fusionne l'ensemble des outils)
 nix develop
 ```
 
-## Commandes Principales (`make`)
+### Intégration automatique avec `direnv`
 
-Le `Makefile` pilote l'ensemble des tâches de build, de test QEMU et d'audit :
+Ajoutez simplement le profil de votre choix dans `.envrc` :
 
 ```bash
-# Afficher l'aide de toutes les commandes disponibles
-make help
-
-# Générer les clés de test Secure Boot
-make generate-keys
-
-# Compiler une image Workload durcie (ex: niveau Renforcé)
-make build-workload-r
-
-# Démarrer l'image sous QEMU avec KVM
-make run-workload-r
-
-# Lancer l'audit de conformité OpenSCAP (génère un rapport HTML)
-make audit-workload-r
+echo "use flake .#nixos" > .envrc && direnv allow   # Profil léger NixOS
+# ou
+echo "use flake" > .envrc && direnv allow           # Profil complet
 ```
 
+---
 
-## Documentation
+## ⚡ Commandes Principales (`make`)
 
-- **Architecture globale & Principes :**
-  - [Guide Pratique Nix](docs/architecture/guide.md)
-  - [Le Zen de Nix](docs/architecture/zen.md)
-- **OS Factory & mkosi :**
-  - [Guide de fonctionnement de mkosi](docs/mkosi/fonctionnement_mkosi.md)
-  - [Matrice des builds et profils cumulatifs](docs/mkosi/matrice_builds.md)
-  - [Spécifications techniques](docs/mkosi/spec.md)
-  - [Plan d'implémentation](docs/mkosi/plan_implementation.md)
-  - [Recommandations de durcissement (ANSSI BP-028 v2.0)](docs/mkosi/recommandations_securisation.md)
-  - [Rapport de recette et conformité](docs/mkosi/recette_conformite.md)
-  - [Guide ANSSI officiel v2.0](docs/mkosi/ref/fr_np_linux_configuration-v2.0.pdf)
+Le [`Makefile`](file:///home/qsw/dev/os-factories/Makefile) central orchestre l'ensemble des cibles modulaires définies sous [`mk/`](file:///home/qsw/dev/os-factories/mk) :
 
+```bash
+# Afficher l'aide interactive détaillée de toutes les cibles
+make help
+
+# --- Moteur mkosi (Ubuntu & Debian) ---
+make build-ubuntu-workload-i       # Construit le serveur Ubuntu durci (Intermédiaire)
+make build-debian-workload-r       # Construit le serveur Debian durci (Renforcé)
+make run-ubuntu-workload-i         # Démarre l'image Ubuntu sous QEMU KVM
+make audit-debian-workload-r       # Exécute l'audit OpenSCAP (ANSSI BP-028)
+make convert-qcow2 TARGET=Ubuntu-workload-anssi-i  # Convertit RAW en QCOW2
+
+# --- Moteur NixOS ---
+make eval-nixos-all                # Valide syntaxiquement toutes les configurations et devShells
+make build-nixos-workstation       # Compile le système complet de la Workstation SRE
+make build-nixos-microvm           # Compile la MicroVM de développement isolée
+make build-nixos-iso               # Génère l'ISO d'installation autonome hors-ligne
+make run-nixos-vm                  # Démarre la Workstation sous QEMU avec disque LUKS virtuel
+```
+
+---
+
+## 📚 Documentation
+
+L'ensemble de la documentation technique est centralisé sous [`docs/`](file:///home/qsw/dev/os-factories/docs) :
+
+* **Conformité & Sécurité Transverse :**
+  * [Matrice de Conformité ANSSI BP-028 & Sécurité Multi-Environnements](file:///home/qsw/dev/os-factories/docs/compliance_matrix.md)
+* **Architecture & Principes d'Ingénierie :**
+  * [Guide Pratique d'Architecture](file:///home/qsw/dev/os-factories/docs/architecture/guide.md)
+  * [Le Zen de Nix](file:///home/qsw/dev/os-factories/docs/architecture/zen.md)
+* **Moteur NixOS :**
+  * [Répertoire des Modules NixOS & Home Manager](file:///home/qsw/dev/os-factories/docs/nixos/modules.md)
+* **Moteur mkosi (Ubuntu / Debian) :**
+  * [Guide de fonctionnement de mkosi](file:///home/qsw/dev/os-factories/docs/mkosi/fonctionnement_mkosi.md)
+  * [Matrice des builds et profils cumulatifs](file:///home/qsw/dev/os-factories/docs/mkosi/matrice_builds.md)
+  * [Spécifications techniques mkosi](file:///home/qsw/dev/os-factories/docs/mkosi/spec.md)
+  * [Plan d'implémentation](file:///home/qsw/dev/os-factories/docs/mkosi/plan_implementation.md)
+  * [Rapport de recette et conformité](file:///home/qsw/dev/os-factories/docs/mkosi/recette_conformite.md)
+  * [Guide officiel ANSSI BP-028 v2.0 (PDF)](file:///home/qsw/dev/os-factories/docs/mkosi/ref/fr_np_linux_configuration-v2.0.pdf)
