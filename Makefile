@@ -132,7 +132,20 @@ run-gnome-r: ## Démarre l'image Poste GNOME Renforcé sous QEMU
 	$(MKOSI) -C $(MKOSI_DIR) --profile gnome,anssi-intermediaire,anssi-renforce --output Ubuntu-gnome-anssi-r_%v_%a qemu
 
 # ------------------------------------------------------------------------------
-# 6. Audits de Conformité OpenSCAP
+# 6. Conversion de Formats (QCOW2 / Cloud)
+# ------------------------------------------------------------------------------
+
+.PHONY: convert-qcow2
+convert-qcow2: ## Convertit une image RAW en QCOW2 (usage: make convert-qcow2 TARGET=Ubuntu-workload-anssi-i)
+	@TARGET_IMG="$(or $(TARGET),Ubuntu-workload-anssi-i)"; \
+	SRC="$(OUTPUT_DIR)/$${TARGET_IMG}_$(IMAGE_VERSION)_$(ARCH).raw"; \
+	DST="$(OUTPUT_DIR)/$${TARGET_IMG}_$(IMAGE_VERSION)_$(ARCH).qcow2"; \
+	echo "=> Conversion de $$SRC vers $$DST..."; \
+	qemu-img convert -f raw -O qcow2 "$$SRC" "$$DST"; \
+	echo "🟢 Image QCOW2 générée avec succès : $$DST"
+
+# ------------------------------------------------------------------------------
+# 7. Audits de Conformité OpenSCAP et Sécurité
 # ------------------------------------------------------------------------------
 
 .PHONY: audit-workload-i
@@ -147,9 +160,12 @@ audit-workload-r: ## Exécute l'audit OpenSCAP sur l'image Serveur Renforcé
 audit-gnome-r: ## Exécute l'audit OpenSCAP sur l'image Poste GNOME Renforcé
 	./scripts/audit.sh $(OUTPUT_DIR)/Ubuntu-gnome-anssi-r_$(IMAGE_VERSION)_$(ARCH).raw ubuntu reinforced
 
+.PHONY: audit-lynis-workload-i
+audit-lynis-workload-i: ## Exécute un audit de sécurité Lynis rapide sur l'image Serveur Intermédiaire via nspawn
+	sudo systemd-nspawn -q -i $(OUTPUT_DIR)/Ubuntu-workload-anssi-i_$(IMAGE_VERSION)_$(ARCH).raw -- lynis audit system --quick
 
 # ------------------------------------------------------------------------------
-# 7. Conteneur OCI Builder Nix
+# 8. Conteneur OCI Builder Nix
 # ------------------------------------------------------------------------------
 
 .PHONY: nix-build-builder
@@ -161,7 +177,7 @@ docker-load-builder: nix-build-builder ## Charge l'image conteneur compilée par
 	docker load < result
 
 # ------------------------------------------------------------------------------
-# 8. Nettoyage
+# 9. Nettoyage
 # ------------------------------------------------------------------------------
 
 .PHONY: clean
