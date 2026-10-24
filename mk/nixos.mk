@@ -3,13 +3,36 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-# 1. Évaluation et Compilation Système
+# 1. Évaluation Système (Vérification syntaxique et sémantique sans compilation)
 # ------------------------------------------------------------------------------
 
 .PHONY: eval-nixos-workstation
-eval-nixos-workstation: ## Évalue la configuration NixOS Workstation sans compiler les paquets
+eval-nixos-workstation: ## Évalue la configuration NixOS Workstation
 	@echo "=> Évaluation de la configuration NixOS Workstation..."
 	nix eval .#nixosConfigurations.workstation.config.system.build.toplevel.outPath
+
+.PHONY: eval-nixos-microvm
+eval-nixos-microvm: ## Évalue la configuration de la MicroVM template-dev
+	@echo "=> Évaluation de la configuration MicroVM template-dev..."
+	nix eval .#nixosConfigurations.template-dev.config.system.build.toplevel.outPath
+
+.PHONY: eval-nixos-iso
+eval-nixos-iso: ## Évalue la configuration de l'image ISO d'installation
+	@echo "=> Évaluation de la configuration de l'ISO d'installation..."
+	nix eval .#nixosConfigurations.installer.config.system.build.toplevel.outPath
+
+.PHONY: eval-nixos-vm-package
+eval-nixos-vm-package: ## Évalue le paquet du script de lancement de VM QEMU (workstation-vm)
+	@echo "=> Évaluation du paquet workstation-vm..."
+	nix eval .#packages.x86_64-linux.workstation-vm.outPath
+
+.PHONY: eval-nixos-all
+eval-nixos-all: eval-nixos-workstation eval-nixos-microvm eval-nixos-iso eval-nixos-vm-package ## Évalue toutes les configurations et paquets NixOS
+	@echo "=> Toutes les configurations et paquets NixOS ont été évalués avec succès !"
+
+# ------------------------------------------------------------------------------
+# 2. Compilation Système
+# ------------------------------------------------------------------------------
 
 .PHONY: build-nixos-workstation
 build-nixos-workstation: ## Compile le système complet de la Workstation SRE
@@ -27,7 +50,7 @@ build-nixos-microvm: ## Compile la MicroVM de développement isolée
 	nix build .#nixosConfigurations.template-dev.config.system.build.toplevel
 
 # ------------------------------------------------------------------------------
-# 2. Émulation et Test sous QEMU
+# 3. Émulation et Test sous QEMU
 # ------------------------------------------------------------------------------
 
 .PHONY: run-nixos-vm
