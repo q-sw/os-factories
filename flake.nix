@@ -28,7 +28,12 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in
     {
-      devShells.${system}.default = import ./shells/default { inherit pkgs; };
+      # Environnements de développement modulaires
+      devShells.${system} = {
+        default = import ./shells/default { inherit pkgs; };
+        nixos = import ./shells/nixos { inherit pkgs; };
+        mkosi = import ./shells/mkosi { inherit pkgs; };
+      };
 
       # Modules de la plateforme NixOS réutilisables
       nixosModules = {

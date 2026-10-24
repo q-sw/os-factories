@@ -26,12 +26,31 @@ eval-nixos-vm-package: ## Évalue le paquet du script de lancement de VM QEMU (w
 	@echo "=> Évaluation du paquet workstation-vm..."
 	nix eval .#packages.x86_64-linux.workstation-vm.outPath
 
+.PHONY: eval-devshells
+eval-devshells: ## Évalue les environnements de développement (nixos, mkosi, default)
+	@echo "=> Évaluation des devShells..."
+	nix eval .#devShells.x86_64-linux.nixos.drvPath
+	nix eval .#devShells.x86_64-linux.mkosi.drvPath
+	nix eval .#devShells.x86_64-linux.default.drvPath
+
 .PHONY: eval-nixos-all
-eval-nixos-all: eval-nixos-workstation eval-nixos-microvm eval-nixos-iso eval-nixos-vm-package ## Évalue toutes les configurations et paquets NixOS
-	@echo "=> Toutes les configurations et paquets NixOS ont été évalués avec succès !"
+eval-nixos-all: eval-nixos-workstation eval-nixos-microvm eval-nixos-iso eval-nixos-vm-package eval-devshells ## Évalue toutes les configurations, paquets et devShells
+	@echo "=> Toutes les configurations, paquets et devShells ont été évalués avec succès !"
 
 # ------------------------------------------------------------------------------
-# 2. Compilation Système
+# 2. Environnements de Développement Interactifs (devShells)
+# ------------------------------------------------------------------------------
+
+.PHONY: dev-nixos
+dev-nixos: ## Ouvre le shell interactif léger dédié NixOS
+	nix develop .#nixos
+
+.PHONY: dev-mkosi
+dev-mkosi: ## Ouvre le shell interactif dédié au build d'images mkosi (Debian/Ubuntu)
+	nix develop .#mkosi
+
+# ------------------------------------------------------------------------------
+# 3. Compilation Système
 # ------------------------------------------------------------------------------
 
 .PHONY: build-nixos-workstation
@@ -50,7 +69,7 @@ build-nixos-microvm: ## Compile la MicroVM de développement isolée
 	nix build .#nixosConfigurations.template-dev.config.system.build.toplevel
 
 # ------------------------------------------------------------------------------
-# 3. Émulation et Test sous QEMU
+# 4. Émulation et Test sous QEMU
 # ------------------------------------------------------------------------------
 
 .PHONY: run-nixos-vm
