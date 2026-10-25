@@ -1,0 +1,14 @@
+[Transfer]
+ProtectVersion=%v
+
+[Source]
+Type=url-file
+Path=https://updates.internal/mkosi/uki/
+MatchPattern=workstation_@v.efi
+
+[Target]
+Type=regular-file
+Path=/EFI/Linux
+MatchPattern=workstation_@v.efi
+Mode=0400
+Tries=3

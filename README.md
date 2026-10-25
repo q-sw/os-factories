@@ -76,6 +76,7 @@ L'ensemble de la documentation technique est centralisé sous [`docs/`](file:///
 * **Conformité & Sécurité Transverse :**
   * [Matrice de Conformité ANSSI BP-028 & Sécurité Multi-Environnements](file:///home/qsw/dev/os-factories/docs/compliance_matrix.md)
 * **Architecture & Principes d'Ingénierie :**
+  * [Stratégie Unifiée de Mise à Jour (systemd-sysupdate)](file:///home/qsw/dev/os-factories/docs/architecture/strategie_mises_a_jour.md)
   * [Guide Pratique d'Architecture](file:///home/qsw/dev/os-factories/docs/architecture/guide.md)
   * [Le Zen de Nix](file:///home/qsw/dev/os-factories/docs/architecture/zen.md)
 * **Moteur NixOS :**

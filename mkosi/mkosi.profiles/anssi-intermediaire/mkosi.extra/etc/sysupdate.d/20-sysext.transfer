@@ -1,0 +1,14 @@
+[Transfer]
+ProtectVersion=%v
+
+[Source]
+Type=url-file
+Path=https://updates.internal/mkosi/sysext/
+MatchPattern=system_@v.raw
+
+[Target]
+Type=regular-file
+Path=/var/lib/extensions
+MatchPattern=system_@v.raw
+Mode=0400
+Tries=3

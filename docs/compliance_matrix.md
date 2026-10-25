@@ -58,7 +58,7 @@ L'ANSSI définit quatre niveaux cumulatifs de sécurisation :
 | **R53-R57** | Nettoyage orphelins, sticky bit, setuid | M/R | Scripts de vérification automatique post-install | Contrôle cryptographique strict du store NixOS | ✅ |
 | **R58** | Minimisation des paquets | M | Construction mkosi minimale (uniquement paquets indispensables) | Aucun paquet installé hors de `environment.systemPackages` | ✅ |
 | **R59-R60** | Dépôts de paquets de confiance et signés | M/R | Clés GPG officielles Debian/Ubuntu verrouillées | Reproductibilité absolue verrouillée par `flake.lock` | ✅ |
-| **R61** | Effectuer des mises à jour régulières | M | Mises à jour automatisées par pipeline CI/CD | Mises à jour A/B atomiques déclaratives via `systemd-sysupdate` | ✅ |
+| **R61** | Effectuer des mises à jour régulières | M | Mises à jour A/B atomiques déclaratives via `systemd-sysupdate` (UKI/sysext) | Mises à jour A/B atomiques déclaratives via `systemd-sysupdate` (UKI/sysext) | ✅ |
 | **R62-R63** | Désactiver services et fonctions non requis | M/I | Profils `workload` sans serveur X11 ni services d'écoute réseau | Désactivation de tout démon non explicitement activé | ✅ |
 | **R64-R65** | Cloisonnement des services | R | Sandboxing systemd (`ProtectSystem=strict`, `PrivateTmp=true`) | Sandboxing systemd natif et MicroVMs d'isolation | ✅ |
 | **R67-R70** | PAM et Annuaires | I | Hachage `yescrypt` et module `pam_faillock` | Module PAM sécurisé avec verrouillage de compte | ✅ |

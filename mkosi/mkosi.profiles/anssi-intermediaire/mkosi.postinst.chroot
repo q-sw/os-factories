@@ -34,6 +34,11 @@ fi
 # Activation des services indispensables
 systemctl enable systemd-networkd.service systemd-resolved.service
 
+# Activation de la vérification quotidienne des mises à jour atomiques A/B
+if systemctl list-unit-files | grep -q "systemd-sysupdate.timer"; then
+    systemctl enable systemd-sysupdate.timer
+fi
+
 # Configuration et activation de GDM s'il est présent
 if systemctl list-unit-files | grep -qE "gdm(3)?.service"; then
     GDM_SERVICE=$(systemctl list-unit-files | grep -oE "gdm(3)?.service" | head -n1)
@@ -78,9 +83,9 @@ if /usr/sbin/visudo -qcf /etc/sudoers; then
     if ! grep -P '^[\s]*Defaults\b[^!\n]*\bumask=\w+\b.*$' /etc/sudoers; then
         echo "Defaults umask=${var_sudo_umask}" >> /etc/sudoers
     else
-        if ! grep -P "^[\s]*Defaults.*\bumask=${var_sudo_umask}\b.*$" /etc/sudoers; then
+        if ! grep -P "^[\s]*Defaults.*\\bumask=${var_sudo_umask}\\b.*$" /etc/sudoers; then
             escaped_variable=${var_sudo_umask//$'/'/$'\/'}
-            sed -Ei "s/(^[\s]*Defaults.*\bumask=)[-]?.+(\b.*$)/\1$escaped_variable\2/" /etc/sudoers
+            sed -Ei "s/(^[\s]*Defaults.*\\bumask=)[-]?.+(\\b.*$)/\1$escaped_variable\2/" /etc/sudoers
         fi
     fi
 
