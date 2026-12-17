@@ -3,7 +3,6 @@
 {
   imports = [
     ./common-base
-    ./common-security
     ./common-virtualisation
     ./common-networks
     ./common-wireguard

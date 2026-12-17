@@ -20,9 +20,14 @@
     };
 
     impermanence.url = "github:nix-community/impermanence";
+
+    hardening = {
+      url = "github:q-sw/system-hardening/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, disko, microvm, impermanence }@inputs:
+  outputs = { self, nixpkgs, home-manager, disko, microvm, impermanence, hardening }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};

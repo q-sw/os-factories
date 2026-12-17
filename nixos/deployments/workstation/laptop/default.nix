@@ -7,6 +7,7 @@ inputs.nixpkgs.lib.nixosSystem {
     inputs.disko.nixosModules.disko
     inputs.home-manager.nixosModules.home-manager
     inputs.impermanence.nixosModules.impermanence
+    inputs.hardening.nixosModules.workstation
 
     # Modules de la plateforme OS Factory
     ../../../modules
@@ -21,6 +22,7 @@ inputs.nixpkgs.lib.nixosSystem {
         useGlobalPkgs = true;
         useUserPackages = true;
         extraSpecialArgs = { inherit inputs; };
+        sharedModules = [ inputs.hardening.homeManagerModules.firefox ];
         users.sre = {
           imports = [
             ../../../modules/home

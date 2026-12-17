@@ -5,29 +5,17 @@ let
 in
 {
   config = lib.mkIf (cfg.enable && cfg.firefox) {
-    programs.firefox = {
-      enable = true;
-      policies = {
-        DisableTelemetry = true;
-        DisableFirefoxStudies = true;
-        DisablePocket = true;
-        ExtensionSettings = {
-          # uBlock Origin
-          "uBlock0@raymondhill.net" = {
-            install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
-            installation_mode = "force_installed";
-          };
-        };
-      };
-      profiles.default = {
-        id = 0;
-        name = "default";
-        isDefault = true;
-        settings = {
-          "browser.aboutwelcome.enabled" = false;
-          "browser.shell.checkDefaultBrowser" = false;
-          "signon.rememberSignons" = false;
-        };
+    # Socle durci (télémétrie, studies, Pocket, HTTPS-Only, uBlock Origin) via system-hardening
+    hardening.home.firefox.enable = true;
+
+    programs.firefox.profiles.default = {
+      id = 0;
+      name = "default";
+      isDefault = true;
+      settings = {
+        "browser.aboutwelcome.enabled" = false;
+        "browser.shell.checkDefaultBrowser" = false;
+        "signon.rememberSignons" = false;
       };
     };
   };
