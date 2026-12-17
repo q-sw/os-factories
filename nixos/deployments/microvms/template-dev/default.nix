@@ -6,6 +6,7 @@ inputs.nixpkgs.lib.nixosSystem {
     # Modules tiers
     inputs.microvm.nixosModules.microvm
     inputs.impermanence.nixosModules.impermanence
+    inputs.hardening.nixosModules.server
 
     # Modules de la plateforme OS Factory
     ../../../modules

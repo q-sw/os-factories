@@ -3,12 +3,11 @@
 {
   system.stateVersion = "26.05";
 
-  # 1. Activation des modules de plateforme de l'OS Factory
-  platform.security = {
-    enable = true;
-    apparmor = true;
-    audit = true;
-    usbguard = false; # Désactivé par défaut, activable selon besoin matériel
+  # 1. Activation du durcissement central (github:q-sw/system-hardening) et des modules OS Factory
+  hardening = {
+    kernel.lockdown = true;
+    auditd.profile = "full";
+    usbguard.enable = false; # Désactivé par défaut, activable selon besoin matériel
   };
 
   platform.system.disko = {

@@ -55,11 +55,15 @@ Exemple de [`configuration.nix`](file:///home/qsw/dev/os-factories/nixos/deploym
     ];
   };
 
-  # 3. Sécurité ANSSI BP-028
-  platform.security.enable = true;
-
-  # 4. Accès SSH
-  services.openssh.enable = true;
+  # 3. Durcissement ANSSI BP-028 et SSH via system-hardening (profil server)
+  hardening = {
+    kernel.lockdown = false;
+    auditd.profile = "full";
+    ssh = {
+      enable = true;
+      permitRootLogin = "prohibit-password";
+    };
+  };
 
   # 5. Utilisateur de développement
   users.users.dev = {

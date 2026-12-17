@@ -24,20 +24,14 @@
     ];
   };
 
-  # 3. Sécurité ANSSI
-  platform.security = {
-    enable = true;
-    apparmor = true;
-    audit = true;
-    usbguard = false;
-  };
-
-  # 4. Accès SSH pour le dev local
-  services.openssh = {
-    enable = true;
-    settings = {
-      PermitRootLogin = "yes";
-      PasswordAuthentication = false;
+  # 3. Durcissement ANSSI/CIS et SSH centralisés (github:q-sw/system-hardening)
+  hardening = {
+    kernel.lockdown = false; # MicroVM QEMU sans Secure Boot
+    auditd.profile = "full";
+    usbguard.enable = false;
+    ssh = {
+      enable = true;
+      permitRootLogin = "prohibit-password";
     };
   };
 

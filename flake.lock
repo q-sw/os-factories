@@ -20,6 +20,27 @@
         "type": "github"
       }
     },
+    "hardening": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797499362,
+        "narHash": "sha256-A5D2vx4DZx/bTuVJogIzZ5jUpRTNPjbelaPVdVATMQQ=",
+        "owner": "q-sw",
+        "repo": "system-hardening",
+        "rev": "6fdea2657da776566a051bc5ec530e8f5721e657",
+        "type": "github"
+      },
+      "original": {
+        "owner": "q-sw",
+        "ref": "v0.1.0",
+        "repo": "system-hardening",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -136,6 +157,7 @@
     "root": {
       "inputs": {
         "disko": "disko",
+        "hardening": "hardening",
         "home-manager": "home-manager",
         "impermanence": "impermanence",
         "microvm": "microvm",

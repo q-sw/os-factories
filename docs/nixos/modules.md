@@ -17,7 +17,7 @@ Chaque module système réside dans son propre sous-répertoire et comporte :
 | Module | Sous-répertoire | Description | Principales options |
 |:---|:---|:---|:---|
 | **`common-base`** | [`system/common-base/`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-base) | Socle commun invité/hôte. Active les modules VirtIO d'accélération et d'entropie (`virtio_rng`, `virtio_balloon`, `virtio_blk`), l'optimisation Udev du scheduler I/O (`none` pour disques NVMe/SSD virtuels), la stack audio Pipewire, les agents SPICE/QEMU et le garbage collector automatique de Nix. | `platform.system.common-base.enable` |
-| **`common-security`** | [`system/common-security/`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security) | Durcissement global conforme aux recommandations **ANSSI BP-028 (v2.0)** et **CIS Benchmark**. Découpé en sous-fichiers spécialisés. | `platform.security.enable`, `platform.security.audit`, `platform.security.apparmor`, `platform.security.usbguard`, `platform.security.sops`, `platform.security.kernelLockdown` |
+| **`hardening.*`** *(externe)* | [`github:q-sw/system-hardening`](https://github.com/q-sw/system-hardening) | Durcissement système centralisé conforme **ANSSI BP-028 (v2.0)** et **CIS Benchmark** (`workstation`, `server`, `k8s-node`, `high-security`). Remplace l'ancien module local `common-security`. | `hardening.kernel.*`, `hardening.sysctl.*`, `hardening.apparmor.*`, `hardening.auditd.*`, `hardening.ssh.*`, `hardening.usbguard.*`, `hardening.sops.*` |
 | **`common-virtualisation`** | [`system/common-virtualisation/`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-virtualisation) | Gestion de l'hyperviseur local KVM / Libvirt / QEMU pour postes physiques hôtes, et fourniture du mécanisme de partage de dossiers sécurisé **`shared-exchange`** hôte-invité via VirtIO-FS (`noexec`, `nosuid`, `nodev`, `x-systemd.automount`). | `platform.system.virtualisation.enable`, `platform.system.shared-exchange.enable`, `platform.system.shared-exchange.mountPoint`, `platform.system.shared-exchange.tag` |
 | **`common-networks`** | [`system/common-networks/`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-networks) | Gestion réseau durcie avec journalisation des rejets pare-feu (`logRefusedPackets`, `logRefusedConnections`) et résolveur DNS local anti-fuites `dnsmasq` optionnel. | `platform.system.network.enable`, `platform.system.network.dnsmasq` |
 | **`common-wireguard`** | [`system/common-wireguard/`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-wireguard) | Configuration déclarative d'interfaces VPN WireGuard (`wg0`) multi-pairs avec adresses IP dédiées, fichiers de clés privées et keepalives de traversée NAT. | `platform.system.wireguard.enable`, `platform.system.wireguard.ips`, `platform.system.wireguard.privateKeyFile`, `platform.system.wireguard.peers` |
@@ -31,20 +31,11 @@ Chaque module système réside dans son propre sous-répertoire et comporte :
 
 ---
 
-### Sous-composants spécialisés de `common-security`
+### Durcissement système centralisé (`system-hardening`)
 
-Le module [`common-security/`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security) décompose le durcissement en fichiers unitaires :
-- [`apparmor.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/apparmor.nix) : Profils AppArmor et enforcement du contrôle d'accès obligatoire (MAC).
-- [`auditd.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/auditd.nix) : Règles `auditd` enregistrant les modifications d'horloge, comptes, groupes, réseau, sudoers, permissions et accès non autorisés (EACCES/EPERM).
-- [`banner.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/banner.nix) : Bannières légales d'avertissement affichées sur `/etc/issue`, `/etc/issue.net`, MOTD et session SSH.
-- [`boot.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/boot.nix) : Blacklist des protocoles réseau vulnérables (`dccp`, `sctp`, `rds`, `tipc`) et systèmes de fichiers obsolètes (`cramfs`, `jffs2`, `hfs`). Désactivation de l'édition du bootloader.
-- [`kernel.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/kernel.nix) : Noyau durci avec mitigations spéculatives (`pti=on`, `mitigations=auto,nosmt`), validation IOMMU, randomisation de la pile kernel (`randomize_kstack_offset=on`) et mode Lockdown.
-- [`privileges.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/privileges.nix) : Montage durci de `/dev/shm` en `tmpfs` avec options `nosuid,nodev,noexec`, interdiction des core dumps (fuite de mémoire) et verrouillage de session automatique.
-- [`sops.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/sops.nix) : Intégration de `sops-nix` avec déchiffrement transparent via la clé SSH ED25519 du système (`/etc/ssh/ssh_host_ed25519_key`) et outils `sops`/`age`.
-- [`sudo.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/sudo.nix) : Paramétrage `use_pty`, journalisation des entrées/sorties de commandes sous `/var/log/sudo-io` et timeout de timestamp à 15 minutes.
-- [`sysctl.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/sysctl.nix) : 30+ paramètres `sysctl` durcis (ASLR, restrictions ptrace Yama, désactivation kexec, filtrage reverse path `rp_filter`, protection SYN flood).
-- [`systemd.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/systemd.nix) : Désactivation des coredumps systemd et exigence de mot de passe en mode secours (`enableEmergencyMode = false`).
-- [`usbguard.nix`](file:///home/qsw/dev/os-factories/nixos/modules/system/common-security/usbguard.nix) : Filtrage et blocage systématique de tout périphérique USB non préalablement autorisé.
+Le durcissement ANSSI BP-028 / CIS (noyau, `sysctl`, AppArmor, `auditd`, SSH, `sudo`, PAM, `systemd`, `boot`, bannières, `usbguard`, `sops`, Firefox Home Manager) est consommé directement depuis le dépôt central [`q-sw/system-hardening`](https://github.com/q-sw/system-hardening) via l'input Flake `hardening` :
+- **Workstation** : importe `inputs.hardening.nixosModules.workstation` + `inputs.hardening.homeManagerModules.firefox`.
+- **MicroVMs** : importe `inputs.hardening.nixosModules.server`.
 
 ---
 
@@ -81,13 +72,12 @@ Dans un déploiement machine (ex: [`nixos/deployments/workstation/laptop/configu
 { config, pkgs, ... }:
 
 {
-  # 1. Activation des modules système et de sécurité
+  # 1. Activation du durcissement central (system-hardening) et des modules plateforme
   platform.system.common-base.enable = true;
-  platform.security = {
-    enable = true;
-    apparmor = true;
-    audit = true;
-    usbguard = false;
+  hardening = {
+    kernel.lockdown = true;
+    auditd.profile = "full";
+    usbguard.enable = false;
   };
 
   platform.system.disko = {
